@@ -1,0 +1,44 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("POSTGRES_PRISMA_URL")
+  directUrl = env("POSTGRES_URL_NON_POOLING")
+}
+
+model User {
+  id             String   @id @default(cuid())
+  clerkId        String   @unique
+  email          String?
+  totalCredits   Int      @default(5)
+  lastRefillDate DateTime @default(now())
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  transactions Transaction[]
+  jobs         Job[]
+}
+
+model Transaction {
+  id        String   @id @default(cuid())
+  amount    Int // In paise (₹1 = 100 paise)
+  credits   Int
+  paymentId String // Razorpay payment_id
+  status    String   @default("success") // success, failed
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  createdAt DateTime @default(now())
+}
+
+model Job {
+  id           String   @id @default(cuid())
+  originalUrl  String
+  processedUrl String?
+  status       String   @default("processing") // processing, completed, failed
+  userId       String
+  user         User     @relation(fields: [userId], references: [id])
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
